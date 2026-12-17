@@ -1,0 +1,60 @@
+{
+  "_説明_data_continuity": "データの時刻連続性に関する判定。",
+  "data_continuity": {
+    "_説明_max_gap_s": "これを超える観測間隔をデータの途切れと扱う（秒）。",
+    "max_gap_s": 0.5
+  },
+  "_説明_straight_turn_gnss": "GNSS進行方向から低速保留などを判定する条件。",
+  "straight_turn_gnss": {
+    "_説明_min_course_speed_kmh": "進行方向の判定に必要な最低速度（km/h）。",
+    "min_course_speed_kmh": 5,
+    "_説明_course_window_half_s": "進行方向変化率を求める前後窓の片側の長さ（秒）。",
+    "course_window_half_s": 1.5,
+    "_説明_straight_rate_degps": "GNSS進行方向の直進候補の角速度境界（度/秒）。",
+    "straight_rate_degps": 1.5,
+    "_説明_turn_rate_degps": "GNSS進行方向の旋回候補の角速度境界（度/秒）。",
+    "turn_rate_degps": 3,
+    "_説明_turn_net_deg": "GNSS旋回候補に必要な角度変化（度）。",
+    "turn_net_deg": 20,
+    "_説明_turn_smooth_window_s": "旋回判定を平滑化する窓の長さ（秒）。",
+    "turn_smooth_window_s": 5,
+    "_説明_turn_dwell_s": "旋回が継続すべき最短時間（秒）。",
+    "turn_dwell_s": 1.5,
+    "_説明_turn_bridge_s": "短い途切れを同じ旋回としてつなぐ最大時間（秒）。",
+    "turn_bridge_s": 2
+  },
+  "_説明_straight_turn_imu": "IMUから直進と旋回を最終判定する条件。",
+  "straight_turn_imu": {
+    "_説明_imu_turn_window_s": "積算する過去IMU角速度の時間幅（秒）。",
+    "imu_turn_window_s": 4,
+    "_説明_imu_turn_threshold_deg": "積算旋回角がこの値以上なら旋回（度）。",
+    "imu_turn_threshold_deg": 5
+  },
+  "_説明_speed_change": "一定速と加減速の判定条件。",
+  "speed_change": {
+    "_説明_speed_change_delta_threshold_kmh": "指定時間内の速度変化の境界（km/h）。",
+    "speed_change_delta_threshold_kmh": 1.5,
+    "_説明_speed_change_dwell_s": "加減速が継続すべき最短時間（秒）。",
+    "speed_change_dwell_s": 2,
+    "_説明_speed_median_half_s": "速度の中央値を求める前後窓の片側の長さ（秒）。",
+    "speed_median_half_s": 0.5
+  },
+  "_説明_speed_bands": "低速・中速など速度帯の境界。",
+  "speed_bands": {
+    "_説明_low_min_kmh": "低速帯の下限（km/h）。",
+    "low_min_kmh": 5,
+    "_説明_low_max_kmh": "低速帯の上限（km/h）。",
+    "low_max_kmh": 17,
+    "_説明_medium_min_kmh": "中速帯の下限（km/h）。",
+    "medium_min_kmh": 30,
+    "_説明_medium_max_kmh": "中速帯の上限（km/h）。",
+    "medium_max_kmh": 55,
+    "_説明_band1_max_kmh": "A～N分類で低速側として扱う上限（km/h）。",
+    "band1_max_kmh": 30
+  },
+  "_説明_transition": "加速・減速イベント前後の速度帯を調べる条件。",
+  "transition": {
+    "_説明_event_context_s": "イベントの前後を調べる時間幅（秒）。",
+    "event_context_s": 3
+  }
+}

@@ -1,0 +1,7 @@
+settings:
+  # Heading is already expressed for the IMU used by InEKF; apply no further offset.
+  heading_offset_deg: 0.0
+
+noises:
+  # Used only if the initial-heading CSV has no positive accuracy value.
+  heading_std_deg: 10.0

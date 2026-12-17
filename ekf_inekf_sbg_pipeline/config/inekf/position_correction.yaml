@@ -1,0 +1,6 @@
+settings:
+  correction_time_threshold: 0.3
+
+noises:
+  position_std: 0.134
+

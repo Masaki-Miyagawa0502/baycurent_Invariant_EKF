@@ -1,0 +1,303 @@
+{
+  "schema": "l07-labeled-voyages-v1",
+  "label_rate_hz": 5,
+  "target_sign": "reference_minus_pre_update_state",
+  "target_definition": "Condition-matched InEKF teacher on causal Butterworth order-2 30 Hz filtered IMU decimated from 200 Hz to 100 Hz; ENU correction rotated to SBG FRD with the causal pre-update InEKF attitude; four-second input history.",
+  "model_config": {
+    "sample_rate_hz": 100,
+    "window_seconds": 4,
+    "conv1_channels": 64,
+    "conv2_channels": 128,
+    "hidden_size": 100,
+    "lstm_layers": 1,
+    "bidirectional": false,
+    "dropout_probability": 0.01,
+    "pool1_stride": 4,
+    "pool2_stride": 2,
+    "cnn_padding_mode": "valid",
+    "dropout_mode": "variational",
+    "lstm_variational_dropout_probability": 0.2
+  },
+  "input_normalization": "selected_train_windows_only",
+  "voyages": [
+    {
+      "id": "P1_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/P1_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/P1_s000/labels_frd.csv"
+    },
+    {
+      "id": "P1_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/P1_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/P1_s001/labels_frd.csv"
+    },
+    {
+      "id": "P2_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/P2_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/P2_s000/labels_frd.csv"
+    },
+    {
+      "id": "T1_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T1_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T1_s000/labels_frd.csv"
+    },
+    {
+      "id": "T2_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T2_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T2_s000/labels_frd.csv"
+    },
+    {
+      "id": "T2_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T2_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T2_s001/labels_frd.csv"
+    },
+    {
+      "id": "T3_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T3_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T3_s000/labels_frd.csv"
+    },
+    {
+      "id": "T4_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T4_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T4_s000/labels_frd.csv"
+    },
+    {
+      "id": "T4_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T4_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T4_s001/labels_frd.csv"
+    },
+    {
+      "id": "T6_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T6_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T6_s000/labels_frd.csv"
+    },
+    {
+      "id": "T8_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T8_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T8_s000/labels_frd.csv"
+    },
+    {
+      "id": "T9a_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T9a_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T9a_s000/labels_frd.csv"
+    },
+    {
+      "id": "T9b_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T9b_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T9b_s000/labels_frd.csv"
+    },
+    {
+      "id": "T9b_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T9b_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_butter2_fc30_100hz_frd_variational20_lr1e4_seed7_20261105/segments/T9b_s001/labels_frd.csv"
+    },
+    {
+      "id": "T5_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T5_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T5_s000.csv"
+    },
+    {
+      "id": "T7_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T7_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T7_s000.csv"
+    },
+    {
+      "id": "T7_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T7_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T7_s001.csv"
+    },
+    {
+      "id": "test1_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/test1_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/test1_s000.csv"
+    },
+    {
+      "id": "test1_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/test1_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/test1_s001.csv"
+    },
+    {
+      "id": "T1_1103_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T1_1103_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T1_1103_s000.csv"
+    },
+    {
+      "id": "T1_1103_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T1_1103_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T1_1103_s001.csv"
+    },
+    {
+      "id": "T1_1103_s002",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T1_1103_s002/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T1_1103_s002.csv"
+    },
+    {
+      "id": "T1_1103_s003",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T1_1103_s003/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T1_1103_s003.csv"
+    },
+    {
+      "id": "T1_1103_s004",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T1_1103_s004/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T1_1103_s004.csv"
+    },
+    {
+      "id": "T1_1103_s005",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T1_1103_s005/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T1_1103_s005.csv"
+    },
+    {
+      "id": "T3_1103_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s000.csv"
+    },
+    {
+      "id": "T3_1103_s001",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s001/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s001.csv"
+    },
+    {
+      "id": "T3_1103_s002",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s002/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s002.csv"
+    },
+    {
+      "id": "T3_1103_s003",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s003/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s003.csv"
+    },
+    {
+      "id": "T3_1103_s004",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s004/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s004.csv"
+    },
+    {
+      "id": "T3_1103_s005",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s005/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s005.csv"
+    },
+    {
+      "id": "T3_1103_s006",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s006/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s006.csv"
+    },
+    {
+      "id": "T3_1103_s007",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s007/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s007.csv"
+    },
+    {
+      "id": "T3_1103_s008",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s008/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s008.csv"
+    },
+    {
+      "id": "T3_1103_s009",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T3_1103_s009/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T3_1103_s009.csv"
+    },
+    {
+      "id": "T5_1103_s000",
+      "split": "train",
+      "imu_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/segments/T5_1103_s000/imu.csv",
+      "label_csv": "ekf_inekf_sbg_pipeline/output/l06_final_butter2_fc30_100hz_frd_cnn64_128_variational20_lr1e4_seed7_epoch26_20261105/labels_frd/T5_1103_s000.csv"
+    }
+  ],
+  "input_normalization_window_seconds": 4,
+  "model_output_names": [
+    "position_error_f_m",
+    "position_error_r_m",
+    "position_error_d_m",
+    "velocity_error_f_mps",
+    "velocity_error_r_mps",
+    "velocity_error_d_mps"
+  ],
+  "model_output_units": [
+    "m",
+    "m",
+    "m",
+    "m/s",
+    "m/s",
+    "m/s"
+  ],
+  "model_output_frame": "SBG_FRD",
+  "model_output_sign": "rotate_to_ENU_then_additive_to_pre_update_state",
+  "target_transform": {
+    "source_frame": "ENU",
+    "training_frame": "SBG_FRD",
+    "attitude": "causal InEKF ENU-from-FLU quaternion; previous-state hold",
+    "feature_order": [
+      "position_error_f_m",
+      "position_error_r_m",
+      "position_error_d_m",
+      "velocity_error_f_mps",
+      "velocity_error_r_mps",
+      "velocity_error_d_mps"
+    ],
+    "future_attitude_used": false,
+    "inference_contract": "rotate FRD prediction to ENU with causal pre-update InEKF attitude, then add"
+  },
+  "input_preprocessing": {
+    "source_rate_hz": 200,
+    "filter": "causal Butterworth IIR SOS",
+    "order": 2,
+    "cutoff_hz": 30,
+    "output_rate_hz": 100,
+    "initial_state": "sosfilt_zi times first sample per axis and run",
+    "state_continuity": "whole run",
+    "decimation": "2:1; segment phase matches GNSS stamps"
+  },
+  "final_training": {
+    "status": "selected_epoch_count_57",
+    "epochs": 57,
+    "all_splits": "train",
+    "voyages": 36,
+    "validation_during_final_training": false,
+    "retired_5hz_models_or_weights_used": false,
+    "gps1_hdt_valid_only_runs": [
+      "T1_1103",
+      "T3_1103",
+      "T5_1103"
+    ],
+    "gps1_hdt_sensor_x_formula": "(GPS1_HDT + 90 deg - 0.763 deg) mod 360",
+    "gps1_hdt_fallback": false,
+    "specification": "docs/validation/L06_CURRENT_MODEL_PARAMETERS.md",
+    "epoch_selection_source": "separate optimal-epoch study reported by user",
+    "continuous_training_from_epoch_1": true,
+    "initialized_from_epoch26_weights": false
+  }
+}

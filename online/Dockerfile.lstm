@@ -1,0 +1,12 @@
+FROM ekf-inekf-sbg-pipeline:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-venv \
+    python3-scipy \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv --system-site-packages /opt/online-lstm-venv \
+  && /opt/online-lstm-venv/bin/pip install --no-cache-dir \
+     torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+
+ENV PATH="/opt/online-lstm-venv/bin:${PATH}"

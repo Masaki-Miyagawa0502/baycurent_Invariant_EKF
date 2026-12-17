@@ -1,0 +1,8 @@
+settings:
+  correction_time_threshold: 0.3
+  # GPS1_HDT baseline to sensor +X: +90 deg mounting, -0.763 deg calibration.
+  # Total: +89.237 deg.
+  heading_offset_deg: 89.237
+
+noises:
+  heading_std_deg: 0.2

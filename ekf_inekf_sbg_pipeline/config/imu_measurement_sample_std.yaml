@@ -1,0 +1,22 @@
+settings:
+  static_bias_initialization: false
+  init_bias_size: 250
+  enable_imu_bias_update: false
+  use_imu_ori_to_init: false
+  rotation_imu2body: [0, 1, 0, 0]
+  translation_imu2body: [0, 0, 0]
+
+priors:
+  # Validation report gyroscope bias [deg/s]: [-0.01459, -0.01399, -0.11548]
+  gyroscope_bias: [-0.000254644, -0.000244172, -0.002015506]
+  # No signed accelerometer bias from the validation report has been applied yet.
+  accelerometer_bias: [0.000271893, -0.000412191, -0.011574956]
+
+noises:
+  # Per-sample standard deviation at 200 Hz. Use for measurement covariance,
+  # not for InEKF continuous-time process noise.
+  gyroscope_std: [0.000580947386, 0.000551635551, 0.000570780843]
+  accelerometer_std: [0.005965296935, 0.006163567785, 0.005558115021]
+  # Retained for parser compatibility; bias estimation remains disabled.
+  gyroscope_bias_std: 0.000174785
+  accelerometer_bias_std: 0.000404995

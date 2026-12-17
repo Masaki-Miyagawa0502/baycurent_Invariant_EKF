@@ -1,0 +1,14 @@
+{
+  "_説明_minimum_gnss_events_per_segment": "学習区間に必要な有効GNSS観測の最小件数。",
+  "minimum_gnss_events_per_segment": 24,
+  "_説明_maximum_gnss_interval_s": "学習区間を連続とみなすGNSS観測間隔の上限（秒）。",
+  "maximum_gnss_interval_s": 0.24,
+  "_説明_minimum_gnss_interval_s": "学習区間を連続とみなすGNSS観測間隔の下限（秒）。",
+  "minimum_gnss_interval_s": 0.16,
+  "_説明_maximum_reference_age_s": "教師値に使う参照値の許容時刻差（秒）。",
+  "maximum_reference_age_s": 0.1,
+  "_説明_minimum_imu_samples_per_segment": "学習区間に必要な100 Hz IMUの最小サンプル数。",
+  "minimum_imu_samples_per_segment": 400,
+  "_説明_minimum_label_history_s": "教師値を作る前に必要なIMU履歴の長さ（秒）。",
+  "minimum_label_history_s": 4
+}

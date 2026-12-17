@@ -1,0 +1,49 @@
+{
+  "_説明_model": "LSTMの構造と入力窓。変更したら再学習が必要。",
+  "model": {
+    "_説明_sample_rate_hz": "モデルへ渡すIMUの周波数（Hz）。",
+    "sample_rate_hz": 100,
+    "_説明_window_seconds": "予測に使う過去のIMU履歴の長さ（秒）。",
+    "window_seconds": 4,
+    "_説明_conv1_channels": "1段目CNNの出力チャネル数。",
+    "conv1_channels": 64,
+    "_説明_conv2_channels": "2段目CNNの出力チャネル数。",
+    "conv2_channels": 128,
+    "_説明_hidden_size": "LSTMの隠れ状態の次元。",
+    "hidden_size": 100,
+    "_説明_lstm_layers": "LSTM層数。",
+    "lstm_layers": 1,
+    "_説明_dropout_mode": "LSTMのドロップアウト方式。",
+    "dropout_mode": "variational",
+    "_説明_lstm_variational_dropout_probability": "variational方式のドロップアウト確率。",
+    "lstm_variational_dropout_probability": 0.2,
+    "_説明_pool1_stride": "1段目プーリングの間引き幅。",
+    "pool1_stride": 4,
+    "_説明_pool2_stride": "2段目プーリングの間引き幅。",
+    "pool2_stride": 2,
+    "_説明_cnn_padding_mode": "CNNの端のパディング方式。",
+    "cnn_padding_mode": "valid",
+    "_説明_max_imu_age_s": "予測時に許す最新IMUの最大経過秒。nullならモデル側の既定値。",
+    "max_imu_age_s": null,
+    "_説明_sample_period_tolerance": "100 Hzの理想周期から許す相対的なずれ。",
+    "sample_period_tolerance": 0.2
+  },
+  "_説明_training": "再学習時の設定。",
+  "training": {
+    "_説明_epochs": "学習データを繰り返す回数。",
+    "epochs": 57,
+    "_説明_batch_size": "1回の重み更新に使う学習窓数。",
+    "batch_size": 16,
+    "_説明_learning_rate": "重み更新の学習率。",
+    "learning_rate": 0.0001,
+    "_説明_seed": "学習の乱数シード。",
+    "seed": 7,
+    "_説明_gradient_clip_norm": "勾配ノルムの上限。",
+    "gradient_clip_norm": 1
+  },
+  "_説明_online": "オンライン実行時の設定。",
+  "online": {
+    "_説明_lstm_correction_period_s": "異常時にLSTM補正を適用する最短間隔（秒）。",
+    "lstm_correction_period_s": 0.2
+  }
+}

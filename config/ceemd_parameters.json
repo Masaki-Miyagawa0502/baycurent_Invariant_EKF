@@ -1,0 +1,12 @@
+{
+  "_説明_window_seconds": "CEEMD処理に使う時間窓の長さ（秒）。",
+  "window_seconds": 6,
+  "_説明_sample_rate_hz": "入力IMU CSVのサンプリング周波数（Hz）。",
+  "sample_rate_hz": 100,
+  "_説明_fixe_h": "EMDの反復停止に使うFIXE_H回数。",
+  "fixe_h": 5,
+  "_説明_noise_pairs": "正負の雑音を組にして加える回数。",
+  "noise_pairs": 4,
+  "_説明_cosine_threshold": "IMFの類似度判定に使うコサイン類似度の境界値。",
+  "cosine_threshold": 0.75
+}

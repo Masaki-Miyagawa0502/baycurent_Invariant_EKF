@@ -1,0 +1,52 @@
+settings:
+  static_bias_initialization: false
+  init_bias_size: 250
+  enable_imu_bias_update: false
+  use_imu_ori_to_init: false
+  rotation_imu2body: [0, 1, 0, 0]
+  translation_imu2body: [0, 0, 0]
+
+initial_covariance:
+  # Static-IMU roll/pitch initialization uncertainty used by both estimators.
+  roll_pitch_std_deg: 0.5
+  # No initial yaw observation: standard deviation of Uniform(-pi, pi).
+  yaw_std_deg: 103.92304845413263
+  # Initial velocity is unobserved; conservative common prior.
+  velocity_std_mps: [1.0, 1.0, 1.0]
+  # Median GPS1_POS accuracy for 20260728_loop_1 [East, North, Up].
+  position_std_m: [0.26809999346733093, 0.26809999346733093, 0.366599977016449]
+
+priors:
+  # Previous gyroscope_bias [rad/s]: [-0.001436090, -0.000227040, 0.002008033]
+  # Validation report gyroscope bias [deg/s]: [-0.01459, -0.01399, -0.11548]
+  gyroscope_bias: [-0.000254644, -0.000244172, -0.002015506]
+  # Previous accelerometer_bias [m/s^2]: [0.000271893, -0.000412191, -0.011574956]
+  # No signed accelerometer bias from the validation report has been applied yet.
+  accelerometer_bias: [0.000271893, -0.000412191, -0.011574956]
+
+noises:
+  # Covariance inflation for unmodeled vehicle/IMU dynamics.
+  # Offline loop_1/loop_2 comparison setting. Re-tune for the target vehicle.
+  model_uncertainty_scale: 100000.0
+  # Previous gyroscope_std [rad/s]: 0.0216
+  # Validation report sample std [rad/s] by axis:
+  # [0.000580947386, 0.000551635551, 0.000570780843].
+  # InEKF expects continuous-time noise density [rad/s/sqrt(Hz)].
+  # Assuming 200 Hz sampling and 100 Hz effective bandwidth:
+  # noise_density = sample_std / sqrt(100).
+  gyroscope_std: [0.0000580947386, 0.0000551635551, 0.0000570780843]
+  # Previous accelerometer_std [m/s^2]: 0.188
+  # Validation report sample std [m/s^2] by axis:
+  # [0.005965296935, 0.006163567785, 0.005558115021].
+  # InEKF expects continuous-time noise density [m/s^2/sqrt(Hz)].
+  # Assuming 200 Hz sampling and 100 Hz effective bandwidth:
+  # noise_density = sample_std / sqrt(100).
+  accelerometer_std: [0.0005965296935, 0.0006163567785, 0.0005558115021]
+  # Previous gyroscope_bias_std [rad/s]: 0.001
+  # Validation report gyro sweep bias residuals RMS [deg/h] by axis: [24.5, 22.519, 36.052]
+  # Converted with max-axis value: 36.052 deg/h * pi / 180 / 3600.
+  gyroscope_bias_std: 0.000174785
+  # Previous accelerometer_bias_std [m/s^2]: 0.01
+  # Validation report accel sweep bias residuals RMS [ug] by axis: [26.869, 12.35, 41.298]
+  # Converted with max-axis value: 41.298 ug * 9.80665e-6.
+  accelerometer_bias_std: 0.000404995

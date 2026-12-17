@@ -1,0 +1,12 @@
+{
+  "_説明_max_position_age_s": "GPS1位置メッセージの無受信時間の境界（秒）。初期値0.3秒。",
+  "max_position_age_s": 0.3,
+  "_説明_max_hdt_age_s": "GPS1_HDTメッセージの無受信時間の境界（秒）。初期値0.3秒。",
+  "max_hdt_age_s": 0.3,
+  "_説明_freshness_epsilon_s": "時刻比較の浮動小数点誤差を吸収する許容値（秒）。通常は変更不要。",
+  "freshness_epsilon_s": 1e-9,
+  "_説明_use_status_for_health": "trueなら品質不合格の観測到着時に直ちにinvalidと判定する。",
+  "use_status_for_health": true,
+  "_説明_use_age_for_health": "trueなら最終メッセージ受信から設定時間以上でmissingと判定する。",
+  "use_age_for_health": true
+}

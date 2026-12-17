@@ -1,0 +1,8 @@
+{
+  "_説明_outage_intervals_elapsed_s": "人工GNSS欠損を作る区間。最初のセンサ時刻からの経過秒で [[開始,終了]] と指定。空配列は欠損なし。",
+  "outage_intervals_elapsed_s": [],
+  "_説明_drop_channels": "人工欠損で除く観測の種類。gps_position、gps_heading、gps_velocityを指定可能。",
+  "drop_channels": [
+    "gps_position"
+  ]
+}

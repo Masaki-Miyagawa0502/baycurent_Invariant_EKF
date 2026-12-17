@@ -1,0 +1,1 @@
+走行ごとにフォルダを作り、SBGの .bin ログを入れてください。例: input/drive_001/sbg_usb_base.bin

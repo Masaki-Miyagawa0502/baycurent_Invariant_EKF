@@ -1,0 +1,5 @@
+FROM ekf-inekf-sbg-pipeline:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-scipy \
+  && rm -rf /var/lib/apt/lists/*
