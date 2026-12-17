@@ -387,7 +387,7 @@ class RecordsStream:
                 "pitch_deg": pitch if valid_number(pitch) else 0.0,
             }
 
-            if self.device_type == "sbg" and self.origin_lever is None:
+            if self.origin_lever is None:
                 self.origin_lever = lever_arm_enu(self.last_hdt)
 
         position = accepted.get("gps_position")
@@ -408,11 +408,10 @@ class RecordsStream:
                 self.origin_lla[1],
             )
 
-            if self.device_type == "ev_series":
-                # EV JSON already contains the SBG IMU reference-point position.
-                xyz = enu
-            elif self.last_hdt is not None:
-                # Preserve the established SBG antenna-to-IMU correction.
+            if self.last_hdt is not None:
+                # Apply the configured GNSS antenna-to-body lever arm for either
+                # device type. The operator selects matching parameters in
+                # prepare_current_inputs.py before running this adapter.
                 lever = lever_arm_enu(self.last_hdt)
                 xyz = (
                     enu
