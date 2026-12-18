@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream current SBG records JSON into the online InEKF observation protocol."""
+"""Stream SBG and EV2 records JSON into the online InEKF observation protocol."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from collections import Counter
 import heapq
 import json
 import math
+import re
 from pathlib import Path
 import sys
 
@@ -77,8 +78,30 @@ def valid_number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def quality(kind: str, v: dict) -> bool:
-    if v.get("decoded") is not True or not valid_number(v.get("device_timestamp_us")):
+def quality(kind: str, v: dict, device_type: str) -> bool:
+    if not valid_number(v.get("device_timestamp_us")) or v["device_timestamp_us"] <= 0:
+        return False
+    if device_type == "ev_series":
+        # EV2 records are emitted after frame/CRC validation. SBG status bits
+        # and decoded flags are not part of the EV2 JSON.
+        if v.get("decoded") is False:
+            return False
+        if kind == "imu":
+            return all(valid_number(v.get(k)) for k in ("gx", "gy", "gz", "ax", "ay", "az"))
+        if kind == "gps_position":
+            keys = ("latitude", "longitude", "altitude", "latitude_accuracy_m",
+                    "longitude_accuracy_m", "altitude_accuracy_m")
+            return (all(valid_number(v.get(k)) for k in keys)
+                    and -90 <= v["latitude"] <= 90 and -180 <= v["longitude"] <= 180
+                    and all(v[k] > 0 for k in keys[-3:]))
+        if kind == "gps_heading":
+            return (valid_number(v.get("true_heading_deg"))
+                    and 0 <= v["true_heading_deg"] < 360
+                    and valid_number(v.get("true_heading_accuracy_deg"))
+                    and v["true_heading_accuracy_deg"] > 0)
+        return False
+
+    if v.get("decoded") is not True:
         return False
     if kind == "imu":
         return (valid_number(v.get("status")) and int(v["status"]) & IMU_STATUS_MASK == IMU_STATUS_MASK
@@ -98,6 +121,23 @@ def quality(kind: str, v: dict) -> bool:
                 and int(v["status_code"]) == 0 and v.get("baseline_valid") is True
                 and 0 <= v["true_heading_deg"] < 360 and v["true_heading_accuracy_deg"] > 0)
     return False
+
+
+def detect_device_type(path: Path) -> str:
+    # Older SBG files may omit device_type. EV2 writes it in the header.
+    with path.open(encoding="utf-8") as stream:
+        header = stream.read(65536)
+    match = re.search(r'"device_type"\s*:\s*"([^"]+)"', header)
+    device = match.group(1) if match else "sbg"
+    if device not in ("sbg", "ev_series"):
+        raise ValueError(f"Unsupported device_type: {device}")
+    return device
+
+
+def position_std_enu(device_type: str, v: dict) -> tuple[float, float, float]:
+    values = (v["longitude_accuracy_m"], v["latitude_accuracy_m"], v["altitude_accuracy_m"])
+    # Both devices provide position standard deviations in meters.
+    return tuple(float(x) for x in values)
 
 
 class CausalImu:
@@ -159,6 +199,7 @@ class RecordsStream:
 
     def __init__(self, source: Path, reorder_window_s: float = .5):
         self.source = source
+        self.device_type = detect_device_type(source)
         self.reorder_window_s = reorder_window_s
         self.imu = CausalImu()
         self.last_hdt = None
@@ -177,7 +218,7 @@ class RecordsStream:
         rejected = set()
         for kind in KINDS:
             same = [v for channel, v in group if channel == kind]
-            if same and all(quality(kind, v) for v in same) and len(same) == 1:
+            if same and all(quality(kind, v, self.device_type) for v in same) and len(same) == 1:
                 accepted[kind] = same[0]
             elif same:
                 self.counts[f"{kind}_rejected"] += len(same)
@@ -186,7 +227,7 @@ class RecordsStream:
         hdt = accepted.get("gps_heading")
         if hdt:
             self.last_hdt = {"stamp": stamp, "true_heading_deg": hdt["true_heading_deg"],
-                             "pitch_deg": hdt["pitch_deg"]}
+                             "pitch_deg": (hdt["pitch_deg"] if valid_number(hdt.get("pitch_deg")) else 0.0)}
             if self.origin_lever is None:
                 self.origin_lever = lever_arm_enu(self.last_hdt)
         position = accepted.get("gps_position")
@@ -201,9 +242,7 @@ class RecordsStream:
                 xyz = enu - np.asarray(lever) + np.asarray(self.origin_lever)
                 result.append(self._line("P", self.seq["P"], stamp,
                                          *(f"{x:.17g}" for x in xyz),
-                                         position["longitude_accuracy_m"],
-                                         position["latitude_accuracy_m"],
-                                         position["altitude_accuracy_m"]))
+                                         *position_std_enu(self.device_type, position)))
                 self.seq["P"] += 1
             else:
                 self.counts["position_before_hdt_skipped"] += 1
@@ -250,6 +289,8 @@ class RecordsStream:
             if not isinstance(values, dict) or not valid_number(values.get("device_timestamp_us")):
                 self.counts[f"{kind}_invalid_timestamp"] += 1
                 continue
+            if values.get("device_timestamp_basis") == "device_uptime_us":
+                raise ValueError("device_timestamp_us is device uptime; UTC Unix time is required")
             stamp = values["device_timestamp_us"] * 1e-6
             if stamp < last_emitted - TIME_EPS_S:
                 raise ValueError(f"Record at {stamp} s exceeds {self.reorder_window_s} s reorder window")
