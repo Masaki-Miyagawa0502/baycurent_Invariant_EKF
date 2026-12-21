@@ -29,6 +29,39 @@ KINDS = {"imu": "I", "gps_position": "P", "gps_heading": "H"}
 IMU_STATUS_MASK = 0x3FF
 TIME_EPS_S = 1e-9
 
+# Set the same WGS84 origin for both SBG and EV2 runs.
+# Order: latitude [deg], longitude [deg], ellipsoidal height [m].
+# Example: ENU_ORIGIN_LLA = (35.000000, 139.000000, 50.0)
+ENU_ORIGIN_LLA = (35.000000, 139.000000, 50.0)
+
+
+def common_origin_lla() -> tuple[float, float, float]:
+    """Return the configured WGS84 origin as latitude, longitude and height."""
+    if ENU_ORIGIN_LLA is None:
+        raise ValueError("Set ENU_ORIGIN_LLA in records_stream.py")
+    try:
+        lat, lon, height = (float(value) for value in ENU_ORIGIN_LLA)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("ENU_ORIGIN_LLA must contain latitude, longitude, height") from exc
+    if not all(math.isfinite(x) for x in (lat, lon, height)) or not (
+        -90 <= lat <= 90 and -180 <= lon <= 180
+    ):
+        raise ValueError("Invalid ENU_ORIGIN_LLA")
+    return lat, lon, height
+
+
+def local_enu_vector_to_ecef(vector, lat_deg: float, lon_deg: float) -> np.ndarray:
+    """Rotate a vector from the local ENU frame into ECEF (no translation)."""
+    lat, lon = math.radians(lat_deg), math.radians(lon_deg)
+    slat, clat = math.sin(lat), math.cos(lat)
+    slon, clon = math.sin(lon), math.cos(lon)
+    east, north, up = vector
+    return np.asarray([
+        -slon * east - slat * clon * north + clat * clon * up,
+        clon * east - slat * slon * north + clat * slon * up,
+        clat * north + slat * up,
+    ])
+
 
 def iter_records(path: Path, chunk_size: int = 262144):
     """Read top-level records one object at a time, independent of JSON layout."""
@@ -203,9 +236,8 @@ class RecordsStream:
         self.reorder_window_s = reorder_window_s
         self.imu = CausalImu()
         self.last_hdt = None
-        self.origin_lever = None
-        self.origin_lla = None
-        self.origin_ecef = None
+        self.origin_lla = common_origin_lla()
+        self.origin_ecef = lla_to_ecef(*self.origin_lla)
         self.seq = Counter()
         self.counts = Counter()
 
@@ -228,18 +260,18 @@ class RecordsStream:
         if hdt:
             self.last_hdt = {"stamp": stamp, "true_heading_deg": hdt["true_heading_deg"],
                              "pitch_deg": (hdt["pitch_deg"] if valid_number(hdt.get("pitch_deg")) else 0.0)}
-            if self.origin_lever is None:
-                self.origin_lever = lever_arm_enu(self.last_hdt)
         position = accepted.get("gps_position")
         if position:
             lla = (position["latitude"], position["longitude"], position["altitude"])
             ecef = lla_to_ecef(*lla)
-            if self.origin_lla is None:
-                self.origin_lla, self.origin_ecef = lla, ecef
             if self.last_hdt is not None:
                 enu = ecef_to_enu(ecef - self.origin_ecef, self.origin_lla[0], self.origin_lla[1])
-                lever = lever_arm_enu(self.last_hdt)
-                xyz = enu - np.asarray(lever) + np.asarray(self.origin_lever)
+                # The helper returns the lever in the ENU frame at the fix.
+                # Rotate that vector into the shared origin's ENU frame.
+                lever_ecef = local_enu_vector_to_ecef(lever_arm_enu(self.last_hdt), lla[0], lla[1])
+                lever = ecef_to_enu(lever_ecef, self.origin_lla[0], self.origin_lla[1])
+                # The origin is fixed in WGS84; do not shift it by the first lever.
+                xyz = enu - lever
                 result.append(self._line("P", self.seq["P"], stamp,
                                          *(f"{x:.17g}" for x in xyz),
                                          *position_std_enu(self.device_type, position)))
