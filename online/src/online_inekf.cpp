@@ -223,7 +223,9 @@ int main(int argc, char** argv) {
     const char* header = "stamp,x_east_m,y_north_m,z_up_m,vx_east_mps,vy_north_mps,vz_up_mps,heading_deg,gnss_position_status,gnss_position_missing,lstm_active,lstm_applied,lstm_stamp,dp_e_m,dp_n_m,dp_u_m,dv_e_mps,dv_n_mps,dv_u_mps,lstm_position_std_m,lstm_velocity_std_mps,gnss_hdt_status,gnss_hdt_missing,gnss_status\n";
     csv << header;
     std::cout << header;
-    bool initialized=false; double last_input=-std::numeric_limits<double>::infinity();
+    bool initialized=false, position_initialized=false;
+    OdomMeasurementPtr initial_position;
+    double last_input=-std::numeric_limits<double>::infinity();
     uint64_t position_corrections=0, heading_corrections=0;
     uint64_t roll_pitch_corrections=0, lstm_corrections=0;
     const bool timing_enabled = std::getenv("ONLINE_TIMING") != nullptr;
@@ -279,6 +281,48 @@ int main(int argc, char** argv) {
       status.lstm_applied=false;
       status.dp.setZero(); status.dv.setZero();
     };
+    // Start the output grid at the first GNSS fix for which a causal IMU
+    // sample exists. The input loop collects all events at that timestamp first.
+    auto start_at_position = [&]() {
+      const double t=initial_position->get_time();
+      if (!propagate.PropagateHeldTo(state,t))
+        throw std::runtime_error("Propagation to initial GNSS time failed");
+      apply_corrections();
+      Eigen::MatrixXd covariance=state.get_P();
+      // Initialize position from the lever-arm-corrected P event. Remove the
+      // old position correlations, which belonged to the temporary origin.
+      covariance.block(6,0,3,covariance.cols()).setZero();
+      covariance.block(0,6,covariance.rows(),3).setZero();
+      state.set_position(initial_position->get_transformation().block<3,1>(0,3));
+      const Eigen::Matrix3d R=state.get_rotation();
+      // If a heading has the same timestamp, use it for the initial yaw.
+      if (!hq->empty() && std::abs(hq->back()->stamp-t)<=1e-9) {
+        const auto h=hq->back();
+        const double yaw=(90.0-h->true_heading_deg-
+            hc["settings"]["heading_offset_deg"].as<double>())*pi/180.0;
+        const double current_yaw=std::atan2(R(1,0),R(0,0));
+        const Eigen::Matrix3d updated=(Eigen::AngleAxisd(
+            yaw-current_yaw,Eigen::Vector3d::UnitZ())*R).eval();
+        state.set_rotation(updated);
+        const Eigen::Vector3d up=updated.transpose()*Eigen::Vector3d::UnitZ();
+        Eigen::MatrixXd projection=Eigen::MatrixXd::Identity(
+            covariance.rows(),covariance.cols());
+        projection.block<3,3>(0,0)-=up*up.transpose();
+        covariance=projection*covariance*projection.transpose().eval();
+        const double sigma=h->heading_accuracy_deg*pi/180.0;
+        covariance.block<3,3>(0,0)+=sigma*sigma*up*up.transpose();
+        while (!hq->empty() && hq->front()->stamp<=t+1e-9) hq->pop();
+      }
+      const Eigen::Matrix3d final_rotation=state.get_rotation();
+      covariance.block<3,3>(6,6)=final_rotation.transpose()*
+          initial_position->get_position_covariance()*final_rotation;
+      state.set_P(covariance);
+      position_initialized=true;
+      next_output=t;
+      emit_output(next_output);
+      next_output+=period;
+      initial_position.reset();
+    };
     std::string line;
     while (std::getline(std::cin,line)) {
       if (line.empty()) continue;
@@ -286,6 +330,8 @@ int main(int argc, char** argv) {
       double stamp=number(f,2);
       if (stamp < last_input-1e-9) throw std::runtime_error("Event time moved backwards");
       last_input=stamp;
+      if (initialized && !position_initialized && initial_position &&
+          stamp>initial_position->get_time()+1e-9) start_at_position();
       auto seq=static_cast<uint64_t>(std::stoull(f[1]));
       if (f[0]=="I") {
         if (f.size()!=9) throw std::runtime_error("IMU event needs 9 fields");
@@ -297,9 +343,14 @@ int main(int argc, char** argv) {
           if (!propagate.set_initial_state(state)) throw std::runtime_error("IMU initialization failed");
           double initial_yaw_std=set_initial_attitude(state,argv[5],argv[6],argv[1],argv[3],stamp);
           set_initial_covariance(state,argv[1],initial_yaw_std);
-          initialized=true; next_output=stamp;
-          emit_output(next_output);
-          next_output+=period;
+          initialized=true;
+          // A fix before the first IMU cannot be initialized causally.
+          if (initial_position && initial_position->get_time()<stamp-1e-9)
+            initial_position.reset();
+        } else if (!position_initialized) {
+          if (!propagate.PropagateNextCausal(state))
+            throw std::runtime_error("IMU warmup propagation failed");
+          apply_corrections();
         } else {
           auto stage_start=std::chrono::steady_clock::now();
           while (next_output <= stamp+1e-9) {
@@ -326,9 +377,11 @@ int main(int argc, char** argv) {
           Eigen::Quaterniond(1,0,0,0),seq,stamp,"map");
         Eigen::Matrix3d cov=Eigen::Matrix3d::Zero();
         for (int i=0;i<3;++i) {double sd=number(f,6+i); if(sd<=0) throw std::runtime_error("Invalid GNSS accuracy"); cov(i,i)=sd*sd;}
-        odom->set_position_covariance(cov); pq->push(odom);
+        odom->set_position_covariance(cov);
         status.position_events.emplace_back(stamp,true);
         status.lstm_mode_events.emplace_back(stamp,false);
+        if (position_initialized) pq->push(odom);
+        else if (!initialized || !initial_position) initial_position=odom;
       } else if (f[0]=="H") {
         if (f.size()!=5) throw std::runtime_error("HDT event needs 5 fields");
         auto h=std::make_shared<sbg::TrueHeadingMeasurement>();
@@ -351,7 +404,7 @@ int main(int argc, char** argv) {
       } else if (f[0]=="L" || f[0]=="B") {
         auto stage_start=std::chrono::steady_clock::now();
         if (f.size()!=9) throw std::runtime_error("LSTM event needs 9 fields");
-        if (!initialized) throw std::runtime_error("LSTM correction before IMU initialization");
+        if (!position_initialized) throw std::runtime_error("LSTM correction before GNSS initialization");
         Eigen::Vector3d dp(number(f,3),number(f,4),number(f,5));
         Eigen::Vector3d dv(number(f,6),number(f,7),number(f,8));
         if (f[0]=="B") {
@@ -373,6 +426,8 @@ int main(int argc, char** argv) {
       } else throw std::runtime_error("Unknown event type");
     }
     if (!initialized) throw std::runtime_error("No IMU event");
+    if (!position_initialized && initial_position) start_at_position();
+    if (!position_initialized) throw std::runtime_error("No valid GNSS position after first IMU");
     // Preserve a correction applied after the last scheduled 30 Hz output.
     if (status.lstm_applied) output(csv,state,status.lstm_stamp,status,true);
     std::cerr << "Corrections: GPS1 position=" << position_corrections
