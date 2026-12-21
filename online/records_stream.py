@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from scipy.signal import sosfilt, sosfilt_zi
+from scipy.signal import butter, sosfilt, sosfilt_zi
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "ekf_inekf_sbg_pipeline"
@@ -23,11 +23,17 @@ from export_raw_imu_ahrs_csv import (  # noqa: E402
     delta_quaternion, load_vector, normalize, quaternion_multiply,
     quaternion_to_rpy, rpy_to_quaternion, wrap,
 )
-from prepare_current_inputs import SOS, lever_arm_enu  # noqa: E402
+from prepare_current_inputs import FILTER_CUTOFF_HZ, SOS, lever_arm_enu  # noqa: E402
 
 KINDS = {"imu": "I", "gps_position": "P", "gps_heading": "H"}
 IMU_STATUS_MASK = 0x3FF
 TIME_EPS_S = 1e-9
+
+# Input rates are nominal. Each continuous segment is checked using timestamps.
+IMU_INPUT_RATE_HZ = {"sbg": 200.0, "ev_series": 240.0}
+IMU_OUTPUT_RATE_HZ = 100.0
+IMU_EVENT_HOLD_S = 0.01  # Allow one input interval for EV interpolation.
+EVENT_PRIORITY = {"P": 0, "H": 1, "V": 2, "X": 2, "Y": 2, "R": 3, "I": 4}
 
 # Set the same WGS84 origin for both SBG and EV2 runs.
 # Order: latitude [deg], longitude [deg], ellipsoidal height [m].
@@ -174,9 +180,14 @@ def position_std_enu(device_type: str, v: dict) -> tuple[float, float, float]:
 
 
 class CausalImu:
-    """The raw-IMU AHRS and 30 Hz Butterworth/2:1 decimation, one sample at a time."""
+    """Raw-IMU AHRS and filtered 100 Hz events, one input sample at a time."""
 
-    def __init__(self):
+    def __init__(self, device_type: str):
+        self.input_rate_hz = IMU_INPUT_RATE_HZ[device_type]
+        self.integer_decimation = self.input_rate_hz == 2 * IMU_OUTPUT_RATE_HZ
+        self.sos = (SOS if device_type == "sbg" and self.input_rate_hz == 200.0 else
+                    butter(2, FILTER_CUTOFF_HZ, btype="lowpass",
+                           fs=self.input_rate_hz, output="sos"))
         config = BASE / "config/imu_measurement_sample_std.yaml"
         self.gyro_bias = load_vector(config, "priors", "gyroscope_bias")
         self.accel_bias = load_vector(config, "priors", "accelerometer_bias")
@@ -184,10 +195,13 @@ class CausalImu:
         self.previous_stamp = None
         self.zi = None
         self.segment_index = 0
+        self.segment_start = None
+        self.next_output_index = 0
+        self.previous_filtered = None
         self.raw_seq = 0
         self.filtered_seq = 0
 
-    def accept(self, stamp: float, v: dict) -> list[str]:
+    def accept(self, stamp: float, v: dict) -> list[tuple[float, str]]:
         axes = np.asarray([v[key] for key in ("gx", "gy", "gz", "ax", "ay", "az")], dtype=float)
         interval = None if self.previous_stamp is None else stamp - self.previous_stamp
         if interval is not None and interval <= 0:
@@ -211,17 +225,42 @@ class CausalImu:
                 pitch = wrap(pitch + gain * wrap(accel_pitch - pitch))
                 self.quaternion = normalize(rpy_to_quaternion(roll, pitch, yaw))
         roll, pitch, _ = quaternion_to_rpy(self.quaternion)
-        result = [f"R,{self.raw_seq},{stamp:.9f},{roll},{pitch},{math.radians(.5)}\n"]
+        result = [(stamp, f"R,{self.raw_seq},{stamp:.9f},{roll},{pitch},{math.radians(.5)}\n")]
         self.raw_seq += 1
-        if interval is None or not .0035 <= interval <= .0065:
-            self.zi = sosfilt_zi(SOS)[:, :, None] * axes[None, None, :]
+        nominal_dt = 1.0 / self.input_rate_hz
+        if interval is None or not .7 * nominal_dt <= interval <= 1.3 * nominal_dt:
+            self.zi = sosfilt_zi(self.sos)[:, :, None] * axes[None, None, :]
             self.segment_index = 0
-        filtered, self.zi = sosfilt(SOS, axes[None, :], axis=0, zi=self.zi)
-        if self.segment_index % 2 == 0:
-            fields = ["I", str(self.filtered_seq), f"{stamp:.9f}",
-                      *(f"{item:.17g}" for item in filtered[0])]
-            result.append(",".join(fields) + "\n")
+            self.segment_start = stamp
+            self.next_output_index = 0
+            self.previous_filtered = None
+        filtered, self.zi = sosfilt(self.sos, axes[None, :], axis=0, zi=self.zi)
+
+        def emit(t, values):
+            fields = ["I", str(self.filtered_seq), f"{t:.9f}",
+                      *(f"{item:.17g}" for item in values)]
+            result.append((t, ",".join(fields) + "\n"))
             self.filtered_seq += 1
+
+        if self.integer_decimation:
+            # Preserve the SBG 200 Hz -> 100 Hz sample selection.
+            if self.segment_index % 2 == 0:
+                emit(stamp, filtered[0])
+        elif self.previous_filtered is None:
+            emit(stamp, filtered[0])
+            self.next_output_index = 1
+        else:
+            # Interpolate filtered samples onto a 10 ms grid. The right sample
+            # arrives before the event is released, so the event has up to one
+            # input interval of availability delay.
+            target = self.segment_start + self.next_output_index / IMU_OUTPUT_RATE_HZ
+            while target <= stamp + TIME_EPS_S:
+                alpha = (target - self.previous_stamp) / interval
+                alpha = min(1.0, max(0.0, alpha))
+                emit(target, self.previous_filtered + alpha * (filtered[0] - self.previous_filtered))
+                self.next_output_index += 1
+                target = self.segment_start + self.next_output_index / IMU_OUTPUT_RATE_HZ
+        self.previous_filtered = filtered[0].copy()
         self.segment_index += 1
         self.previous_stamp = stamp
         return result
@@ -234,7 +273,7 @@ class RecordsStream:
         self.source = source
         self.device_type = detect_device_type(source)
         self.reorder_window_s = reorder_window_s
-        self.imu = CausalImu()
+        self.imu = CausalImu(self.device_type)
         self.last_hdt = None
         self.origin_lla = common_origin_lla()
         self.origin_ecef = lla_to_ecef(*self.origin_lla)
@@ -288,20 +327,23 @@ class RecordsStream:
             if kind in rejected:
                 result.append(self._line(event, self.seq[event], stamp))
                 self.seq[event] += 1
+        timed_result = [(stamp, line) for line in result]
         if "imu" in accepted:
-            result.extend(self.imu.accept(stamp, accepted["imu"]))
-        for line in result:
+            timed_result.extend(self.imu.accept(stamp, accepted["imu"]))
+        for event_stamp, line in timed_result:
             self.counts[line[0]] += 1
-            yield stamp, line
+            yield event_stamp, line
 
     def events(self):
         pending = []
+        ready = []
         max_stamp = -math.inf
         last_emitted = -math.inf
         sequence = 0
+        output_sequence = 0
 
         def drain(watermark):
-            nonlocal last_emitted
+            nonlocal last_emitted, output_sequence
             while pending and pending[0][0] < watermark - TIME_EPS_S:
                 stamp = pending[0][0]
                 group = []
@@ -311,7 +353,15 @@ class RecordsStream:
                 if stamp < last_emitted - TIME_EPS_S:
                     raise ValueError("Records exceed the configured reorder window")
                 last_emitted = stamp
-                yield from self._group(stamp, group)
+                # EV interpolation may produce an I event slightly earlier
+                # than the raw sample that completed it. Merge all event types
+                # by measurement time before sending them to the EKF.
+                for event_stamp, line in self._group(stamp, group):
+                    heapq.heappush(ready, (event_stamp, EVENT_PRIORITY[line[0]], output_sequence, line))
+                    output_sequence += 1
+                while ready and ready[0][0] < stamp - IMU_EVENT_HOLD_S - TIME_EPS_S:
+                    event_stamp, _, _, line = heapq.heappop(ready)
+                    yield event_stamp, line
 
         for record in iter_records(self.source):
             kind = record.get("kind")
@@ -331,4 +381,7 @@ class RecordsStream:
             max_stamp = max(max_stamp, stamp)
             yield from drain(max_stamp - self.reorder_window_s)
         yield from drain(math.inf)
+        while ready:
+            event_stamp, _, _, line = heapq.heappop(ready)
+            yield event_stamp, line
 
