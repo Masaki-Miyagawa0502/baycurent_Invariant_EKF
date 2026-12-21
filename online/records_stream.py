@@ -32,7 +32,7 @@ TIME_EPS_S = 1e-9
 # Set the same WGS84 origin for both SBG and EV2 runs.
 # Order: latitude [deg], longitude [deg], ellipsoidal height [m].
 # Example: ENU_ORIGIN_LLA = (35.000000, 139.000000, 50.0)
-ENU_ORIGIN_LLA = (35.000000, 139.000000, 50.0)
+ENU_ORIGIN_LLA = (35.634536, 139.833376, 50.0)
 
 
 def common_origin_lla() -> tuple[float, float, float]:
